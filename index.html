@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffec00">
+<title>Com Dor · Tira-time</title>
+<meta name="description" content="Tira-time, súmula e ranking da pelada do Com Dor.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Com Dor">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffbe6,#121212);--card:light-dark(#fff,#1d1d1d);--ink:light-dark(#141414,#f3f3f3);--mute:light-dark(#5e5a4a,#a9a9a9);--line:light-dark(#ece4bf,#333);--grass:#1d6b35;--grass2:#22793d;--a:#c8102e;--b:#1d4ed8;--acc:#ff6a13;--yel:#ffec00;--blk:#141414}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,"Barlow Condensed",sans-serif;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-weight:600}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.stars{color:#e8a400;letter-spacing:1px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--yel);color:var(--blk);position:relative;overflow:hidden;border-bottom:8px solid var(--acc)}
+header::before{content:"";position:absolute;width:620px;height:620px;border-radius:50%;border:34px solid var(--acc);right:-340px;top:-300px;opacity:.9}
+@media(max-width:700px){header::before{right:-470px;top:-420px}}
+header .wrap{position:relative;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding-block:22px}
+.brand{display:flex;gap:18px;align-items:center}
+.brand img{width:clamp(92px,16vw,132px);height:auto;border-radius:50%;background:#fff;border:5px solid var(--blk);box-shadow:0 6px 0 rgba(0,0,0,.18);flex:none}
+header h1{font-size:clamp(38px,7vw,60px);font-weight:700;color:var(--acc);-webkit-text-stroke:1.5px var(--blk);paint-order:stroke fill;letter-spacing:.5px}
+header p{margin:6px 0 0;font-weight:600}
+header .since{font:700 15px Fredoka,sans-serif;background:var(--blk);color:var(--yel);border-radius:999px;padding:2px 12px;display:inline-block;margin-bottom:6px}
+#sortBtn{background:var(--blk);color:var(--yel);border:0;font:700 22px Fredoka,sans-serif;padding:0 30px;min-height:58px;border-radius:999px;box-shadow:0 5px 0 var(--acc)}
+#sortBtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--acc)}
+#sortBtn:disabled{opacity:.45;cursor:not-allowed}
+#status{font-size:14px;margin-top:4px;opacity:.8}
+</style>
+<style>
+#gate{position:fixed;inset:0;z-index:50;background:var(--yel);display:grid;place-items:center;padding:24px;text-align:center}
+#gate[hidden]{display:none}
+#gate .box{max-width:380px;display:grid;gap:16px;justify-items:center}
+#gate img{width:150px;border-radius:50%;background:#fff;border:6px solid var(--blk)}
+#gate h2{font:700 40px Fredoka,sans-serif;color:var(--acc);-webkit-text-stroke:1.5px var(--blk);paint-order:stroke fill}
+#gate p{margin:0;font-weight:600;color:var(--blk)}
+#gate button{background:var(--blk);color:#fff;border:0;border-radius:999px;min-height:54px;padding:0 24px;font:700 18px Fredoka,sans-serif;display:flex;gap:10px;align-items:center}
+#gate .sm{font-size:14px;font-weight:400;color:#333}
+#gate .out{background:transparent;color:var(--blk);border:1px solid var(--blk);font-size:15px;min-height:44px}
+#me{display:flex;gap:8px;align-items:center;font-size:13px;margin-top:4px;flex-wrap:wrap}
+#me[hidden],#pAcc[hidden]{display:none}
+#me button{min-height:32px;padding:0 10px;font-size:13px;border-radius:999px;background:transparent;border:1px solid #0005}
+</style>
+<div id="gate" hidden>
+  <div class="box">
+    <img src="icons/logo.webp" alt="Escudo do Com Dor">
+    <h2>Com Dor</h2>
+    <p id="gateMsg">Entre com sua conta Google para ver os times, a súmula e o ranking.</p>
+    <button type="button" id="gIn"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
+    <button type="button" class="out" id="gOut" hidden>Sair e usar outra conta</button>
+    <p class="sm" id="gateSm"></p>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <img src="icons/logo.webp" alt="Escudo do Com Dor">
+      <div>
+        <span class="since">desde 1995</span>
+        <h1>Com Dor</h1>
+        <p>Tira-time da quinta · 6 na linha · 3-2-1 · Vermelho × Azul</p>
+        <div id="status">Carregando jogadores…</div>
+        <div id="prevInfo"></div>
+        <div id="me" hidden><span id="meEmail"></span><button type="button" id="meOut">Sair</button></div>
+      </div>
+    </div>
+    <button id="sortBtn" disabled>Sortear times</button>
+  </div>
+</header>
+
+<style>
+#wx{background:var(--blk);color:#fff}
+#wx .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;padding-block:14px}
+#wx svg{width:64px;height:64px;flex:none}
+#wx .big{font:700 44px/1 Fredoka,sans-serif;color:var(--yel)}
+#wx .what{flex:1 1 220px;line-height:1.3}
+#wx .what b{display:block;font:700 19px Fredoka,sans-serif}
+#wx .what span{font-size:14px;opacity:.8}
+#wx .nums{display:flex;gap:16px;font-size:15px}
+#wx .nums div{display:grid;line-height:1.2}
+#wx .nums small{opacity:.7;font-size:12px}
+#wx .nums strong{font:700 20px Fredoka,sans-serif}
+#wx button{background:transparent;color:var(--yel);border:1px solid #555;border-radius:999px;font-size:14px;min-height:40px}
+#wx a{color:#9cc2ff;font-size:13px}
+#wx .src{flex-basis:100%;font-size:13px;opacity:.85;margin-top:-4px}
+</style>
+<section id="wx" aria-live="polite">
+  <div class="wrap">
+    <svg id="wxIco" viewBox="0 0 64 64" aria-hidden="true"></svg>
+    <div class="big" id="wxT">–°</div>
+    <div class="what"><b id="wxC">Clima na hora do jogo</b><span id="wxW">Quinta 21h · Esporte Verde, Castelânea · Petrópolis</span></div>
+    <div class="nums"><div><small>Chuva</small><strong id="wxR">–</strong></div><div><small>Vento</small><strong id="wxV">–</strong></div></div>
+    <button id="wxBtn" type="button">Atualizar</button>
+    <div class="src" id="wxS"></div>
+  </div>
+</section>
+
+<style>
+#result{background:var(--grass2);padding:22px 0 28px;border-bottom:8px solid var(--blk)}
+#result .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px}
+.team{border-radius:18px;overflow:hidden;background:var(--grass);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.kit{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px 16px;color:#fff;overflow:hidden}
+.ta .kit{background:var(--a)}.tb .kit{background:var(--b)}
+.kit::before{content:"";position:absolute;left:-10%;right:-10%;top:-62px;height:96px;background:#fff;border-radius:0 0 50% 50%/0 0 100% 100%;opacity:.92}
+.kit::after{content:"";position:absolute;right:22px;top:0;bottom:0;width:22px;background:repeating-linear-gradient(90deg,#fff 0 4px,transparent 4px 8px);opacity:.85}
+.kit svg{position:relative;width:64px;height:60px;flex:none;filter:drop-shadow(0 2px 2px #0005)}
+.kit h2{position:relative;font-size:32px;font-weight:700;color:#fff;text-shadow:0 2px 0 #0004;margin-top:22px}
+.kit small{display:block;font:600 15px Barlow,sans-serif;opacity:.95}
+.pitch{position:relative;padding:18px 8px 14px;background:repeating-linear-gradient(0deg,#1f7038 0 48px,#237a3e 48px 96px);display:grid;gap:14px}
+.pitch::before{content:"";position:absolute;inset:8px;border:2px solid rgba(255,255,255,.45);border-radius:6px;pointer-events:none}
+.pitch::after{content:"";position:absolute;left:30%;right:30%;bottom:8px;height:44px;border:2px solid rgba(255,255,255,.45);border-bottom:0;pointer-events:none}
+.row{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;position:relative;z-index:1}
+.pl{width:96px;text-align:center;color:#fff}
+.pl .av{width:58px;height:58px;margin:0 auto 4px;border-radius:50%;border:3px solid #fff;background:#0d3d1d;display:grid;place-items:center;font:800 22px "Barlow Condensed",sans-serif;overflow:hidden}
+.ta .pl .av{border-color:#ff4d5e}.tb .pl .av{border-color:#5b8cff}
+.pl .av img{width:100%;height:100%;object-fit:cover}
+.pl b{display:block;font-size:14px;line-height:1.15;text-shadow:0 1px 2px #0008;overflow-wrap:anywhere}
+.pl .stars{font-size:13px;color:var(--yel)}
+.pl .imp{display:inline-block;margin-top:2px;font-size:11px;background:#0008;border-radius:6px;padding:1px 6px}
+.res{padding:4px 16px 12px;color:#fff;font-size:14px}
+.res .row{justify-content:flex-start}
+#eq{margin-top:18px;background:#fff;color:#141414;border-radius:16px;padding:14px 16px;max-width:620px}
+#eq h3{font-size:22px;margin-bottom:6px}
+#eq table{width:100%;border-collapse:collapse;font-size:16px}
+#eq th,#eq td{text-align:left;padding:7px 6px;border-bottom:1px solid #eee}
+#eq th.rv{color:#c8102e}#eq th.az{color:#1d4ed8}
+#eq tr.tt td{font-weight:700;border-top:2px solid #141414}
+#eq .stars{color:#c98a00;font-weight:700}
+#eq p{margin:8px 0 0;font-size:14px;color:#555}
+#eq p.rep{color:#1d6b35;font-weight:600}#eq p.rep.warn{color:#b45309}
+#result .bar #confirm{background:var(--blk);color:var(--yel)}
+#prevInfo{font-size:14px;margin-top:2px}
+#result .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px;color:#fff}
+#result .bar button{background:var(--yel);color:var(--blk);border:0;border-radius:999px;font-weight:700}
+.empty{color:#fff;text-align:center;padding:40px 10px;font-size:18px}
+.empty .ghost{display:grid;grid-template-columns:repeat(3,auto);justify-content:center;gap:10px;margin:0 auto 14px;opacity:.5}
+.empty .ghost i{width:40px;height:40px;border-radius:50%;border:3px dashed #fff}
+.empty .ghost i:nth-child(odd){border-color:#ff4d5e}.empty .ghost i:nth-child(even){border-color:#7aa2ff}
+</style>
+<section id="result">
+  <div class="wrap">
+    <div id="teams"><div class="empty"><div class="ghost"><i></i><i></i><i></i><i></i><i></i><i></i></div>Cadastre os jogadores, marque quem vai jogar hoje e toque em <b>Sortear times</b>.</div></div>
+    <div id="eq" hidden></div>
+    <div class="bar" id="bar" hidden>
+      <button id="again">Sortear de novo</button>
+      <button id="copy">Copiar times para o WhatsApp</button>
+      <button id="confirm">Confirmar times</button>
+      <span id="balance"></span>
+    </div>
+  </div>
+</section>
+
+<style>
+main{padding:26px 0 40px}
+main .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h2{font-size:30px;margin-bottom:12px;font-weight:700}
+.panel{border-top:6px solid var(--acc)}
+form{display:grid;gap:14px}
+.fl{display:grid;gap:6px;font-weight:600;font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px}
+.fl input[type=text],.fl input[type=number]{min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{flex:1 1 0;min-height:46px;display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600;padding:0 8px;text-align:center;background:var(--bg)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--blk);color:var(--yel);border-color:var(--blk)}
+.seg.st label:has(input:checked){background:#e8a400;border-color:#e8a400;color:#111}
+.photo{display:flex;gap:12px;align-items:center}
+.photo .av{width:72px;height:72px;border-radius:50%;background:var(--bg);border:2px dashed var(--line);display:grid;place-items:center;overflow:hidden;flex:none;color:var(--mute);font-size:13px}
+.photo .av img{width:100%;height:100%;object-fit:cover}
+.photo label.btn{display:inline-grid;place-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600}
+.photo input{position:absolute;opacity:0;width:1px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.primary{background:var(--blk);color:var(--yel);border-color:var(--blk)}
+.danger{color:var(--acc)}
+.guest{display:flex;gap:10px;align-items:center;font-weight:600;min-height:44px;cursor:pointer}
+.guest input{width:22px;height:22px;accent-color:var(--acc)}
+.tag{display:inline-block;font:700 11px Barlow,sans-serif;background:var(--acc);color:#fff;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+#formMsg{font-size:14px;color:var(--acc);min-height:1em}
+</style>
+<main>
+  <div class="wrap grid">
+    <section class="panel" aria-labelledby="fTitle">
+      <h2 id="fTitle">Cadastrar jogador</h2>
+      <form id="pf" autocomplete="off">
+        <div class="photo">
+          <div class="av" id="pfAv">foto</div>
+          <div>
+            <label class="btn" for="pfPhoto">Escolher foto</label>
+            <input type="file" id="pfPhoto" accept="image/*">
+            <button type="button" id="pfNoPhoto" hidden>Tirar foto</button>
+          </div>
+        </div>
+        <div class="two"><label class="fl">Nome<input type="text" id="pfName" maxlength="30" required placeholder="Ex.: Marcão"></label>
+        <label class="fl">Idade<input type="number" id="pfAge" min="5" max="99" inputmode="numeric" placeholder="anos"></label></div>
+        <div class="fl">Posição
+          <div class="seg" id="pfPos">
+            <label><input type="radio" name="pos" value="D" checked>Defensor</label>
+            <label><input type="radio" name="pos" value="M">Meia</label>
+            <label><input type="radio" name="pos" value="A">Atacante</label>
+          </div>
+        </div>
+        <div class="fl">Nível
+          <div class="seg st" id="pfStars">
+            <label><input type="radio" name="st" value="1">★</label>
+            <label><input type="radio" name="st" value="2" checked>★★</label>
+            <label><input type="radio" name="st" value="3">★★★</label>
+          </div>
+        </div>
+        <label class="guest"><input type="checkbox" id="pfGuest"> Convidado (não é mensalista)</label>
+        <div id="formMsg"></div>
+        <div class="acts">
+          <button class="primary" type="submit" id="pfSave">Salvar jogador</button>
+          <button type="button" id="pfCancel" hidden>Cancelar edição</button>
+          <button type="button" class="danger" id="pfDel" hidden>Excluir</button>
+        </div>
+      </form>
+    </section>
+
+    <style>
+    .lhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+    .lhead h2{margin:0}
+    #count{font-weight:600}
+    #count.ok{color:var(--acc)}
+    .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .tools input{flex:1 1 160px;min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg)}
+    #list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+    #list li{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:12px}
+    #list li.on{border-color:var(--acc);background:light-dark(#fff8d6,#2b2612)}
+    #list .chk{width:26px;height:26px;accent-color:var(--acc);flex:none}
+    #list .av{width:42px;height:42px;border-radius:50%;background:var(--bg);display:grid;place-items:center;overflow:hidden;flex:none;font:800 18px "Barlow Condensed",sans-serif;border:1px solid var(--line)}
+    #list .av img{width:100%;height:100%;object-fit:cover}
+    #list .nm{flex:1;line-height:1.2}
+    #list .nm b{display:block;overflow-wrap:anywhere}
+    #list .nm span{font-size:14px;color:var(--mute)}
+    #list .ed{min-height:40px;padding:0 10px;font-size:14px}
+    .pos{display:inline-block;font:700 12px Barlow,sans-serif;border-radius:5px;padding:0 5px;margin-right:4px;color:#fff}
+    .pos.D{background:#2b5aa8}.pos.M{background:#1d7a3a}.pos.A{background:#c2391b}
+    #mix{font-size:14px;color:var(--mute);margin:10px 0 0}
+    </style>
+    <section class="panel" id="pAcc" aria-labelledby="aTitle" hidden>
+      <h2 id="aTitle">Acesso da turma</h2>
+      <p class="hint">Só quem estiver nesta lista entra no app, com a conta Google desse e-mail. Marque "adm" para quem também pode corrigir a súmula fechada e liberar acessos.</p>
+      <form id="accF" class="ctl"><input type="email" id="accE" placeholder="email@gmail.com" required style="flex:1 1 200px"><button class="primary" type="submit">Liberar</button></form>
+      <ul id="accL"></ul>
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Importar dados do app antigo</summary>
+        <p class="hint">Escolha o arquivo <b>com-dor-dados.json</b>. Jogadores, súmulas e times confirmados com o mesmo código são substituídos.</p>
+        <input type="file" id="impF" accept=".json,application/json"><p class="hint" id="impMsg"></p></details>
+    </section>
+    <style>
+    #accL{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+    #accL li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+    #accL li span{flex:1 1 160px;overflow-wrap:anywhere;font-weight:600}
+    #accL label{display:flex;gap:6px;align-items:center;font-size:14px;min-height:40px}
+    #accL button{min-height:40px;font-size:14px}
+    </style>
+    <section class="panel" aria-labelledby="lTitle">
+      <div class="lhead"><h2 id="lTitle">Quem joga hoje</h2><span id="count">0 de 12</span></div>
+      <div class="tools">
+        <input type="search" id="q" placeholder="Buscar jogador">
+        <button id="all">Marcar mensalistas</button>
+        <button id="none">Limpar</button>
+      </div>
+      <ul id="list"></ul>
+      <p id="mix"></p>
+    </section>
+  </div>
+</main>
+
+<style>
+#stats{background:var(--blk);color:#fff;padding:28px 0 40px}
+#stats .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:24px;align-items:start}
+#stats .panel{color:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.ctl input,.ctl select{min-height:44px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
+.hint{font-size:14px;color:var(--mute);margin:0 0 10px}
+.lock{font-weight:600;font-size:15px;border-radius:10px;padding:8px 12px;margin:0 0 10px}
+.lock.open{background:light-dark(#e7f6ea,#16301d);color:light-dark(#14632e,#8be0a4)}
+.lock.closed{background:light-dark(#f1f1f1,#2a2a2a);color:var(--mute)}
+.lock.adm{background:var(--yel);color:var(--blk)}
+.stp button:disabled{opacity:.35;cursor:not-allowed}
+#sList{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#sList li{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:6px 8px;border:1px solid var(--line);border-radius:12px}
+#sList li.has{border-color:var(--acc)}
+#sList .av,#rank .av{width:38px;height:38px;border-radius:50%;background:var(--bg);display:grid;place-items:center;overflow:hidden;flex:none;font:800 16px "Barlow Condensed",sans-serif;border:2px solid var(--line)}
+#sList .av img,#rank .av img{width:100%;height:100%;object-fit:cover}
+#sList .av.rv{border-color:#c8102e}#sList .av.az{border-color:#1d4ed8}
+#sList .nm{flex:1 1 120px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.stp{display:flex;align-items:center;gap:2px}
+.stp span{font-size:12px;color:var(--mute);width:34px;text-align:right;margin-right:4px}
+.stp button{min-height:40px;width:40px;padding:0;font-size:20px;line-height:1;border-radius:10px}
+.stp output{width:30px;text-align:center;font:700 20px Fredoka,sans-serif}
+#sAddRow{margin-top:10px}
+.seg2{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg2 button{border:0;border-radius:0;min-height:44px;background:var(--bg)}
+.seg2 button[aria-pressed=true]{background:var(--blk);color:var(--yel)}
+#rank{width:100%;border-collapse:collapse;font-size:16px}
+#rank th,#rank td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+#rank th:nth-child(2),#rank td:nth-child(2){text-align:left}
+#rank th:first-child{text-align:center}
+#rank td.pos{font:700 18px Fredoka,sans-serif;text-align:center;width:36px}
+#rank tr.top td.pos{color:var(--acc)}
+#rank tr.top1 td.pos{background:var(--yel);color:var(--blk);border-radius:8px}
+#rank .who{display:flex;align-items:center;gap:8px;font-weight:600}
+#rank th.on{color:var(--acc)}
+#rank td.on{font-weight:700}
+.empty2{color:var(--mute);text-align:center;padding:18px 6px}
+</style>
+<section id="stats">
+  <div class="wrap grid">
+    <section class="panel" id="pSum" aria-labelledby="sTitle">
+      <h2 id="sTitle">Súmula da pelada</h2>
+      <div class="ctl"><label for="sDate">Quinta</label><input type="date" id="sDate"><input type="search" id="sQ" placeholder="Buscar jogador" style="flex:1 1 160px"></div>
+      <p class="lock" id="sLock"></p>
+      <p class="hint" id="sHint"></p>
+      <ul id="sList"></ul>
+    </section>
+    <section class="panel" id="pRank" aria-labelledby="rTitle">
+      <h2 id="rTitle">Ranking</h2>
+      <div class="ctl">
+        <div class="seg2" id="rMode"><button type="button" data-m="mes" aria-pressed="true">Mês</button><button type="button" data-m="ano" aria-pressed="false">Ano</button></div>
+        <select id="rPer" aria-label="Período"></select>
+      </div>
+      <div class="ctl"><div class="seg2" id="rSort"><button type="button" data-s="g" aria-pressed="true">Gols</button><button type="button" data-s="a" aria-pressed="false">Assistências</button><button type="button" data-s="t" aria-pressed="false">G + A</button></div></div>
+      <div class="scroll"><table id="rank"></table></div>
+      <p class="hint" style="margin-top:10px">Convidados não entram no ranking.</p>
+    </section>
+  </div>
+</section>
+
+<style>
+#tabs{display:none}
+@media(max-width:900px){
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  body:not([data-tab=times]) :is(#wx,#result){display:none}
+  body:not([data-tab=jogadores]) main{display:none}
+  body:is([data-tab=times],[data-tab=jogadores]) #stats{display:none}
+  body[data-tab=sumula] #pRank,body[data-tab=ranking] #pSum{display:none}
+  #stats{background:var(--bg);padding:16px 0 24px}
+  main{padding:16px 0 24px}
+  header .wrap{padding-block:12px;gap:10px}
+  .brand{gap:12px}.brand img{width:64px;border-width:3px}
+  header h1{font-size:34px}header p{display:none}header .since{font-size:12px;margin-bottom:2px}
+  header::before{display:none}
+  #sortBtn{min-height:48px;font-size:18px;padding:0 20px;flex:1 1 100%}
+  #tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--blk);padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-top:3px solid var(--acc)}
+  #tabs button{background:none;border:0;color:#bbb;display:grid;justify-items:center;gap:2px;font:600 12px Barlow,sans-serif;min-height:54px;padding:4px 0;border-radius:12px}
+  #tabs svg{width:24px;height:24px}
+  #tabs button[aria-current=page]{color:var(--yel);background:#2a2a2a}
+  #sList li{gap:6px 8px}
+  #sList .nm{flex:1 1 calc(100% - 60px)}
+  #sList .stp{flex:1 0 128px;justify-content:center}
+  #sList .stp span{width:auto;margin-right:2px}
+  #sList .stp button{width:38px}#sList .stp output{width:26px}
+  main .grid>section:first-child{order:2}
+  #eq td,#eq th{white-space:nowrap;font-size:15px;padding:6px 4px}
+  #wx .wrap{gap:8px 14px;padding-block:10px}#wx svg{width:48px;height:48px}#wx .big{font-size:36px}
+  #wx .nums{gap:12px}
+}
+</style>
+<nav id="tabs" aria-label="Seções">
+  <button type="button" data-tab="times"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8 3 4 5 2 10l3 1.5 1-2V21h12V9.5l1 2L22 10l-2-5-4-2c-1 2-3 2-4 2S9 5 8 3Z"/></svg>Times</button>
+  <button type="button" data-tab="jogadores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4.2 1.6 4.5 4.5"/></svg>Jogadores</button>
+  <button type="button" data-tab="sumula"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m12 7 4 3-1.5 4.5h-5L8 10Z" fill="currentColor"/></svg>Súmula</button>
+  <button type="button" data-tab="ranking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4c0 3 1.5 4.5 3.5 4.5M17 6h3c0 3-1.5 4.5-3.5 4.5M12 14v4M8 21h8"/></svg>Ranking</button>
+</nav>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const POS={D:'Defensor',M:'Meia',A:'Atacante'};
+const POSs={D:'zagueiro',M:'meia',A:'atacante'};
+const SLOT={D:'Zaga',M:'Meio',A:'Ataque',R:'Reserva'};
+const star=n=>'★'.repeat(n);
+const safeImg=u=>typeof u==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u)?u:'';
+const avatar=p=>{const u=safeImg(p.photo);return u?`<img alt="" src="${u}">`:esc((p.name||'?').trim().charAt(0).toUpperCase())};
+
+let players=[];let db=null;let lastTeams=null;let games=[];
+const LSG='pelada-games-v1';
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const br=id=>id.split('-').reverse().slice(0,2).join('/');
+// data da pelada desta semana: quinta 21h (até a madrugada de sexta ainda conta como a mesma)
+function gameDate(){const d=new Date();if(d.getDay()===5&&d.getHours()<5)d.setDate(d.getDate()-1);d.setDate(d.getDate()+(4-d.getDay()+7)%7);return ymd(d)}
+function prevGame(){const g=gameDate();return games.filter(x=>x.id<g).sort((a,b)=>a.id<b.id?1:-1)[0]||null}
+function thisGame(){return games.find(x=>x.id===gameDate())||null}
+let isAdm=false;let stats=new Map();const LSS='pelada-stats-v1';const extra={};const timers={};
+let rMode='mes',rSort='g',rPer='';
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+// quinta mais recente que já aconteceu (quinta a partir das 21h conta como hoje)
+function lastThursday(){const d=new Date();let back=(d.getDay()-4+7)%7;if(back===0&&d.getHours()<21)back=7;d.setDate(d.getDate()-back);return ymd(d)}
+const LS='pelada-players-v1';
+
+/* ---------- armazenamento ---------- */
+function loadLocal(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(players))}catch(e){$('#formMsg').textContent='Não consegui salvar neste aparelho (memória cheia?).'}}
+async function savePlayer(p){
+  if(db){await db.doc('players/'+p.id).set(p)}
+  else{const i=players.findIndex(x=>x.id===p.id);if(i>=0)players[i]=p;else players.push(p);saveLocal();render()}
+}
+async function patchPlayer(id,patch){
+  if(db){await db.doc('players/'+id).update(patch)}
+  else{const p=players.find(x=>x.id===id);if(p)Object.assign(p,patch);saveLocal();render()}
+}
+async function removePlayer(id){
+  if(db){await db.doc('players/'+id).delete()}
+  else{players=players.filter(x=>x.id!==id);saveLocal();render()}
+}
+function startLocal(msg){
+  isAdm=true;try{stats=new Map(JSON.parse(localStorage.getItem(LSS)||'[]'))}catch(e){stats=new Map()}
+  players=loadLocal();try{games=JSON.parse(localStorage.getItem(LSG)||'[]')}catch(e){games=[]}
+  $('#status').textContent=msg;render();loadWeather(false);
+}
+let unsub=[];
+async function connect(){
+  const cfg=window.COMDOR_CONFIG||{};
+  if(!window.firebase||!cfg.firebase||!cfg.firebase.apiKey||/COLE/.test(cfg.firebase.apiKey)){startLocal('Modo demonstração: dados só neste aparelho.');return}
+  firebase.initializeApp(cfg.firebase);
+  const auth=firebase.auth(),fs=firebase.firestore();
+  try{await auth.getRedirectResult()}catch(e){$('#gateSm').textContent='Não consegui entrar: '+(e.code||e.message)}
+  $('#gIn').onclick=async()=>{const pv=new firebase.auth.GoogleAuthProvider();pv.setCustomParameters({prompt:'select_account'});
+    try{await auth.signInWithPopup(pv)}catch(e){if(/popup|cancel|operation-not-supported/.test(e.code||''))await auth.signInWithRedirect(pv);else $('#gateSm').textContent='Não consegui entrar: '+(e.code||e.message)}};
+  $('#gOut').onclick=$('#meOut').onclick=()=>auth.signOut();
+  auth.onAuthStateChanged(async u=>{
+    unsub.forEach(f=>f());unsub=[];db=null;
+    if(!u){$('#gate').hidden=false;$('#gOut').hidden=true;$('#gIn').hidden=false;$('#gateMsg').textContent='Entre com sua conta Google para ver os times, a súmula e o ranking.';$('#me').hidden=true;return}
+    const email=(u.email||'').toLowerCase();
+    let adm=(cfg.admins||[]).map(x=>x.toLowerCase()).includes(email),mem=adm;
+    try{if(!adm)adm=(await fs.doc('admins/'+email).get()).exists}catch(e){}
+    try{if(!mem)mem=adm||(await fs.doc('membros/'+email).get()).exists}catch(e){}
+    if(!mem){$('#gate').hidden=false;$('#gIn').hidden=true;$('#gOut').hidden=false;
+      $('#gateMsg').textContent=`Acesso ainda não liberado para ${email}.`;$('#gateSm').textContent='Peça ao administrador da pelada para liberar esse e-mail e depois abra o app de novo.';return}
+    $('#gate').hidden=true;$('#me').hidden=false;$('#meEmail').textContent=email+(adm?' · administrador':'');
+    db=fs;isAdm=adm;
+    const t=setTimeout(()=>{$('#status').textContent='A conexão está lenta… aguardando a lista.'},10000);
+    unsub.push(db.collection('stats').onSnapshot(snap=>{const m=new Map(snap.docs.map(x=>[x.id,{...x.data(),id:x.id}]));for(const k in timers)if(stats.has(k))m.set(k,stats.get(k));stats=m;renderStats()},()=>{}));
+    unsub.push(db.collection('games').onSnapshot(snap=>{games=snap.docs.map(x=>({...x.data(),id:x.data().id||x.id}));render()},()=>{}));
+    unsub.push(db.collection('players').onSnapshot(snap=>{
+      clearTimeout(t);players=snap.docs.map(s=>({...s.data(),id:s.data().id||s.id}));
+      $('#status').textContent='Lista compartilhada com a turma.';render();
+    },err=>{clearTimeout(t);$('#status').textContent='Não consegui ler a lista agora. Recarregue a página.'}));
+    if(adm){unsub.push(db.collection('membros').onSnapshot(snap=>{membros=snap.docs.map(x=>x.id).sort();renderAcesso()},()=>{}));
+            unsub.push(db.collection('admins').onSnapshot(snap=>{admins=snap.docs.map(x=>x.id);renderAcesso()},()=>{}));}
+    renderAcesso();loadWeather(false);
+  });
+}
+
+/* ---------- lista ---------- */
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const arr=[...players].sort((a,b)=>(b.in?1:0)-(a.in?1:0)||(a.guest?1:0)-(b.guest?1:0)||a.name.localeCompare(b.name,'pt',{numeric:true}));
+  const shown=arr.filter(p=>!q||p.name.toLowerCase().includes(q));
+  $('#list').innerHTML=shown.length?shown.map(p=>`<li class="${p.in?'on':''}" data-id="${esc(p.id)}">
+    <input type="checkbox" class="chk" ${p.in?'checked':''} aria-label="${esc(p.name)} vai jogar">
+    <div class="av">${avatar(p)}</div>
+    <div class="nm"><b>${esc(p.name)}${p.guest?'<span class="tag">convidado</span>':''}</b><span><span class="pos ${esc(p.pos)}">${esc((POS[p.pos]||'').slice(0,3).toUpperCase())}</span><span class="stars">${star(+p.stars||1)}</span>${+p.age?` · ${+p.age} anos`:''}</span></div>
+    <button class="ed">Editar</button></li>`).join(''):`<li style="justify-content:center;color:var(--mute)">${players.length?'Ninguém com esse nome.':'Nenhum jogador cadastrado ainda.'}</li>`;
+  const on=players.filter(p=>p.in);
+  const n=on.length;
+  const ng=on.filter(p=>p.guest).length;
+  $('#count').textContent=`${n} de 12 confirmados`+(ng?` (${ng} conv.)`:'');
+  $('#count').className=n===12?'ok':'';
+  const c={D:0,M:0,A:0};on.forEach(p=>c[p.pos]=(c[p.pos]||0)+1);
+  $('#mix').textContent=n?`Confirmados: ${c.D} defensores, ${c.M} meias, ${c.A} atacantes. Ideal para 3-2-1: 6, 4 e 2.`+(n>12?' Com mais de 12, os que sobrarem viram reservas.':''):'';
+  $('#sortBtn').disabled=n<2;
+  renderStats();
+  const pg=prevGame();$('#prevInfo').textContent=pg?`Última pelada salva: ${br(pg.id)}. O sorteio evita repetir aqueles times.`:'';
+}
+$('#list').addEventListener('change',e=>{
+  if(!e.target.classList.contains('chk'))return;
+  const id=e.target.closest('li').dataset.id;patchPlayer(id,{in:e.target.checked}).catch(()=>{$('#status').textContent='Não salvou, tente de novo.';render()});
+});
+$('#list').addEventListener('click',e=>{
+  if(!e.target.classList.contains('ed'))return;
+  const p=players.find(x=>x.id===e.target.closest('li').dataset.id);if(p)edit(p);
+});
+$('#q').addEventListener('input',render);
+$('#all').addEventListener('click',()=>players.filter(p=>!p.in&&!p.guest).forEach(p=>patchPlayer(p.id,{in:true})));
+$('#none').addEventListener('click',()=>players.filter(p=>p.in).forEach(p=>patchPlayer(p.id,{in:false})));
+
+/* ---------- formulário ---------- */
+let editing=null,photo='',delArm=false;
+function setAv(){$('#pfAv').innerHTML=photo?`<img alt="" src="${safeImg(photo)}">`:'foto';$('#pfNoPhoto').hidden=!photo}
+function resetForm(){editing=null;photo='';delArm=false;$('#pf').reset();setAv();$('#fTitle').textContent='Cadastrar jogador';$('#pfSave').textContent='Salvar jogador';$('#pfCancel').hidden=true;$('#pfDel').hidden=true;$('#pfDel').textContent='Excluir';$('#formMsg').textContent=''}
+function edit(p){
+  editing=p.id;photo=safeImg(p.photo);delArm=false;setAv();
+  $('#pfName').value=p.name;$('#pfAge').value=p.age||'';$('#pfGuest').checked=!!p.guest;
+  document.querySelector(`#pfPos input[value="${p.pos}"]`).checked=true;
+  document.querySelector(`#pfStars input[value="${+p.stars||1}"]`).checked=true;
+  $('#fTitle').textContent='Editar jogador';$('#pfSave').textContent='Salvar alterações';
+  $('#pfCancel').hidden=false;$('#pfDel').hidden=false;$('#pfDel').textContent='Excluir';$('#formMsg').textContent='';
+  $('#pf').scrollIntoView({behavior:'smooth',block:'start'});$('#pfName').focus({preventScroll:true});
+}
+function shrink(file){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{const s=180,c=document.createElement('canvas');c.width=c.height=s;const m=Math.min(img.width,img.height);
+    c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,s,s);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.8))};
+  img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
+$('#pfPhoto').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{photo=await shrink(f);setAv();$('#formMsg').textContent=''}catch(err){$('#formMsg').textContent='Não consegui abrir essa imagem. Tente uma JPG ou PNG.'}
+  e.target.value='';
+});
+$('#pfNoPhoto').addEventListener('click',()=>{photo='';setAv()});
+$('#pfCancel').addEventListener('click',resetForm);
+$('#pfDel').addEventListener('click',async()=>{
+  if(!delArm){delArm=true;$('#pfDel').textContent='Toque de novo para excluir';return}
+  const id=editing;resetForm();try{await removePlayer(id)}catch(e){$('#formMsg').textContent='Não consegui excluir.'}
+});
+$('#pf').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('#pfName').value.trim();
+  if(!name){$('#formMsg').textContent='Coloque o nome.';return}
+  const old=players.find(x=>x.id===editing);
+  const p={id:editing||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,
+    pos:document.querySelector('#pfPos input:checked').value,stars:+document.querySelector('#pfStars input:checked').value,
+    photo:photo||'',in:old?!!old.in:true,guest:$('#pfGuest').checked};
+  const ag=parseInt($('#pfAge').value,10);if(ag>=5&&ag<=99)p.age=ag;
+  $('#pfSave').disabled=true;
+  try{await savePlayer(p);resetForm();$('#pfName').focus()}catch(err){$('#formMsg').textContent='Não consegui salvar. Se a foto for o problema, tente sem foto.'}
+  $('#pfSave').disabled=false;
+});
+
+/* ---------- algoritmo de divisão ---------- */
+// custo de jogar fora da posição: [posição natural][vaga]
+const COST={D:{D:0,M:1,A:4,R:0},M:{D:1,M:0,A:1,R:0},A:{D:4,M:1,A:0,R:0}};
+function slotsFor(k){
+  if(k>=6)return{D:3,M:2,A:1,R:k-6};
+  const pri=['D','M','A','D','M','D'].slice(0,k),o={D:0,M:0,A:0,R:0};pri.forEach(s=>o[s]++);return o;
+}
+// melhor encaixe dos jogadores nas vagas (programação dinâmica)
+function assign(team){
+  const s=slotsFor(team.length),memo=new Map();
+  const go=(i,d,m,a,r)=>{
+    if(i===team.length)return{c:0,l:[]};
+    const key=i+','+d+','+m+','+a+','+r;if(memo.has(key))return memo.get(key);
+    const p=team[i];let best=null;
+    for(const [t,left] of [['D',d],['M',m],['A',a],['R',r]]){
+      if(!left)continue;
+      // reserva: preferir deixar fora os de menos estrelas (custo pequeno)
+      const extra=t==='R'?p.stars*0.01:0;
+      const sub=go(i+1,d-(t==='D'),m-(t==='M'),a-(t==='A'),r-(t==='R'));
+      const c=COST[p.pos][t]+extra+sub.c;
+      if(!best||c<best.c)best={c,l:[t,...sub.l]};
+    }
+    memo.set(key,best);return best;
+  };
+  const b=go(0,s.D,s.M,s.A,s.R);
+  // estrelas e idade por setor (reservas não contam)
+  const sec={D:{s:0,a:0,n:0},M:{s:0,a:0,n:0},A:{s:0,a:0,n:0}},tot={s:0,a:0,n:0},cnt={1:0,2:0,3:0};
+  let pen=0;
+  team.forEach((p,i)=>{const t=b.l[i];pen+=COST[p.pos][t];if(t==='R')return;
+    cnt[p.stars]++;for(const o of [sec[t],tot]){o.s+=p.stars;o.a+=p.ageF;o.n++}});
+  return{slots:b.l,pen,st:tot.s,age:tot.a,n:tot.n,sec,cnt};
+}
+function score(A,B){
+  // pesos: estrela total > estrela por setor > idade total > idade por setor; improviso pesa forte
+  const avg=(o)=>o.n?o.a/o.n:0;
+  let v=10*Math.abs(A.st-B.st)+3*(A.pen+B.pen)+2*Math.abs(A.pen-B.pen);
+  // mesma quantidade de 1 estrela e de 3 estrelas em cada time
+  v+=8*(Math.abs(A.cnt[1]-B.cnt[1])+Math.abs(A.cnt[3]-B.cnt[3]));
+  v+=0.9*Math.abs(A.age/(A.n||1)-B.age/(B.n||1));
+  for(const k of ['D','M','A']){
+    v+=4*Math.abs(A.sec[k].s-B.sec[k].s);
+    v+=0.35*Math.abs(avg(A.sec[k])-avg(B.sec[k]));
+  }
+  return v;
+}
+function* combos(n,k){ // todas as combinações de k entre n (fixando o 0 no time A)
+  const c=[0];
+  function* rec(start){
+    if(c.length===k){yield c.slice();return}
+    for(let i=start;i<n;i++){c.push(i);yield* rec(i+1);c.pop()}
+  }
+  yield* rec(1);
+}
+// recomendação: não repetir os times da pelada anterior
+function repeatInfo(A,B,prev){
+  if(!prev)return{pen:0,diff:null,common:0};
+  const LA=new Set(prev.A||[]),LB=new Set(prev.B||[]);let same=0,cross=0,common=0;
+  for(const p of A){if(LA.has(p.id)){same++;common++}else if(LB.has(p.id)){cross++;common++}}
+  for(const p of B){if(LB.has(p.id)){same++;common++}else if(LA.has(p.id)){cross++;common++}}
+  const diff=common-Math.max(same,cross); // quantos mudaram de lado em relação à semana passada
+  if(common<6)return{pen:0,diff,common};
+  return{pen:diff===0?7:diff<=2?3:diff<=3?1:0,diff,common};
+}
+function split(list,prev){
+  const n=list.length,kA=Math.ceil(n/2);
+  const cands=[];
+  const evalSet=idx=>{
+    const inA=new Set(idx),A=[],B=[];list.forEach((p,i)=>(inA.has(i)?A:B).push(p));
+    const a=assign(A),b=assign(B),rp=repeatInfo(A,B,prev);cands.push({s:score(a,b)+rp.pen,A,B,a,b,rp});
+  };
+  if(n<=18){for(const idx of combos(n,kA))evalSet(idx)}
+  else{for(let t=0;t<25000;t++){const ix=[...Array(n).keys()].sort(()=>Math.random()-.5).slice(0,kA);evalSet(ix)}}
+  const min=Math.min(...cands.map(c=>c.s));
+  const pool=cands.filter(c=>c.s<=min+1.2);
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  return Math.random()<.5?pick:{...pick,A:pick.B,B:pick.A,a:pick.b,b:pick.a};
+}
+
+/* ---------- resultado ---------- */
+function teamHTML(name,cls,team,info){
+  const by={A:[],M:[],D:[],R:[]};team.forEach((p,i)=>by[info.slots[i]].push(p));
+  const chip=(p,slot)=>{const imp=slot!=='R'&&p.pos!==slot;
+    return `<div class="pl"><div class="av">${avatar(p)}</div><b>${esc(p.name)}</b><span class="stars">${star(p.stars)}</span>${p.guest?'<br><span class="imp">convidado</span>':''}${imp?`<br><span class="imp">${esc(POSs[p.pos])} ${({D:'na zaga',M:'no meio',A:'no ataque'})[slot]}</span>`:''}</div>`};
+  const row=s=>by[s].length?`<div class="row" aria-label="${SLOT[s]}">${by[s].map(p=>chip(p,s)).join('')}</div>`:'';
+  const col=cls==='ta'?'#c8102e':'#1d4ed8';
+  return `<article class="team ${cls}"><div class="kit"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M20 3 L8 8 L1 22 L11 27 L14 21 L14 57 L50 57 L50 21 L53 27 L63 22 L56 8 L44 3 Q32 12 20 3Z" fill="${col}" stroke="#fff" stroke-width="2.5"/><path d="M8 8 Q32 26 56 8 L52 14 Q32 30 12 14Z" fill="#fff"/><circle cx="41" cy="31" r="6.5" fill="#ffec00" stroke="#ff6a13" stroke-width="2"/><path d="M36.5 31 L41 29 L45.5 30.5 L41 32.5Z" fill="#141414"/></svg><h2>${name}<small>${info.st} estrelas${(()=>{const a=team.filter(p=>+p.age);return a.length?` · média ${Math.round(a.reduce((x,p)=>x+ +p.age,0)/a.length)} anos`:''})()}</small></h2></div>
+    <div class="pitch">${row('A')}${row('M')}${row('D')}</div>
+    ${by.R.length?`<div class="res"><b>Reservas</b><div class="row">${by.R.map(p=>chip(p,'R')).join('')}</div></div>`:''}</article>`;
+}
+function draw(){
+  const on0=players.filter(p=>p.in).map(p=>({...p,stars:+p.stars||1}));
+  const known=on0.filter(p=>+p.age>0),mean=known.length?known.reduce((x,p)=>x+ +p.age,0)/known.length:30;
+  const on=on0.map(p=>({...p,ageF:+p.age>0?+p.age:mean}));
+  if(on.length<2)return;
+  const prev=prevGame();const r=split(on,prev);lastTeams=r;$('#confirm').textContent=`Confirmar times da quinta ${br(gameDate())}`;$('#confirm').disabled=false;
+  $('#teams').innerHTML=`<div class="teams">${teamHTML('Time Vermelho','ta',r.A,r.a)}${teamHTML('Time Azul','tb',r.B,r.b)}</div>`;
+  const imp=r.a.pen+r.b.pen;
+  const av=o=>o.n?Math.round(o.a/o.n):'–';
+  const rows=[['Zaga',r.a.sec.D,r.b.sec.D],['Meio',r.a.sec.M,r.b.sec.M],['Ataque',r.a.sec.A,r.b.sec.A],['Total',{s:r.a.st,a:r.a.age,n:r.a.n},{s:r.b.st,a:r.b.age,n:r.b.n}]];
+  $('#eq').innerHTML=`<h3>Equilíbrio dos times</h3><table><thead><tr><th>Setor</th><th class="rv">Vermelho</th><th class="az">Azul</th></tr></thead><tbody>`+
+    rows.map(([n,x,y])=>`<tr${n==='Total'?' class="tt"':''}><td>${n}</td><td><span class="stars">${x.s}★</span> · ${av(x)} anos</td><td><span class="stars">${y.s}★</span> · ${av(y)} anos</td></tr>`).join('')+[[3,'Jogadores 3★'],[2,'Jogadores 2★'],[1,'Jogadores 1★']].map(([k,l])=>`<tr><td>${l}</td><td>${r.a.cnt[k]}</td><td>${r.b.cnt[k]}</td></tr>`).join('')+`</tbody></table>`+
+    `<p>Idade média em anos. ${imp?'Alguns jogam improvisados por falta de gente na posição.':'Todos na posição de origem.'}${on0.length>known.length?' Quem está sem idade cadastrada conta com a média do grupo.':''}</p>`+(prev?`<p class="rep ${r.rp.pen?'warn':''}">${r.rp.common<6?`Pouca gente repetida da pelada de ${br(prev.id)}, então não há risco de times iguais.`:r.rp.pen===0?`Times diferentes da pelada de ${br(prev.id)}: ${r.rp.diff} jogadores trocaram de lado.`:`Ficou parecido com a pelada de ${br(prev.id)} (só ${r.rp.diff} trocaram de lado), porque mudar mais desequilibraria os times. Tente Sortear de novo.`}</p>`:'')+`<p id="saved">${thisGame()?`Já existem times confirmados para ${br(gameDate())}. Confirmar de novo substitui.`:''}</p>`;
+  $('#eq').hidden=false;$('#balance').textContent='';
+  $('#bar').hidden=false;
+  setTab('times',true);
+  $('#result').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function teamText(name,team,info){
+  const order={D:0,M:1,A:2,R:3};
+  return `*${name}* (${info.st}★)\n`+team.map((p,i)=>({p,s:info.slots[i]})).sort((x,y)=>order[x.s]-order[y.s])
+    .map(({p,s})=>`${SLOT[s]}: ${p.name}${p.guest?' (convidado)':''} ${star(p.stars)}`).join('\n');
+}
+$('#sortBtn').addEventListener('click',draw);
+$('#confirm').addEventListener('click',async()=>{
+  if(!lastTeams)return;const r=lastTeams,id=gameDate();
+  const g={id,A:r.A.map(p=>p.id),B:r.B.map(p=>p.id),An:r.A.map(p=>p.name),Bn:r.B.map(p=>p.name),at:Date.now()};
+  $('#confirm').disabled=true;
+  try{
+    if(db)await db.doc('games/'+id).set(g);
+    else{games=games.filter(x=>x.id!==id).concat(g);try{localStorage.setItem(LSG,JSON.stringify(games))}catch(e){}}
+    $('#confirm').textContent=`Times da quinta ${br(id)} salvos`;const sv=$('#saved');if(sv)sv.textContent='Na próxima semana o sorteio vai evitar repetir estes times.';
+  }catch(e){$('#confirm').disabled=false;$('#confirm').textContent='Não salvou, tente de novo'}
+});
+$('#again').addEventListener('click',draw);
+$('#copy').addEventListener('click',async()=>{
+  if(!lastTeams)return;const r=lastTeams;
+  const txt='*COM DOR* – times de quinta\n\n🔴 '+teamText('Time Vermelho',r.A,r.a)+'\n\n🔵 '+teamText('Time Azul',r.B,r.b);
+  try{await navigator.clipboard.writeText(txt);$('#copy').textContent='Copiado!'}catch(e){$('#copy').textContent='Não deu para copiar'}
+  setTimeout(()=>$('#copy').textContent='Copiar times para o WhatsApp',1800);
+});
+
+/* ---------- súmula: gols e assistências ---------- */
+const byId=id=>players.find(p=>p.id===id);
+function sumulaIds(date){
+  const g=games.find(x=>x.id===date);
+  const ids=[...players].sort((x,y)=>(x.guest?1:0)-(y.guest?1:0)||x.name.localeCompare(y.name,'pt',{numeric:true})).map(p=>p.id);
+  return{ids,g};
+}
+let sKey='';
+// súmula: abre quinta 21h e fecha no fim de sexta (23h59); depois só o administrador edita
+function sumulaWindow(date){const [y,m,d]=date.split('-').map(Number);return{open:new Date(y,m-1,d,21,0),close:new Date(y,m-1,d+1,23,59,59)}}
+function sumulaLocked(date){if(isAdm)return false;const w=sumulaWindow(date),n=new Date();return n<w.open||n>w.close}
+function renderSumula(){
+  const date=$('#sDate').value||lastThursday();
+  const {ids,g}=sumulaIds(date);
+  const side=id=>g?((g.A||[]).includes(id)?'rv':(g.B||[]).includes(id)?'az':''):'';
+  $('#sHint').textContent=ids.length?`Todos os jogadores do app, porque durante a pelada entram os times de fora. Toque em + e − para lançar.${g?' A borda vermelha ou azul mostra quem começou em cada time.':''}`:'Nenhum jogador cadastrado.';
+  const key=date+'|'+ids.join(',')+'|'+ids.map(id=>{const p=byId(id);return p.name+(p.photo||'').length}).join();
+  if(key!==sKey){
+    sKey=key;
+    $('#sList').innerHTML=ids.map(id=>{const p=byId(id);return `<li data-id="${esc(id)}"><div class="av ${side(id)}">${avatar(p)}</div><div class="nm">${esc(p.name)}</div>
+      <div class="stp"><span>Gols</span><button type="button" data-k="g" data-d="-1" aria-label="Menos um gol de ${esc(p.name)}">−</button><output data-k="g">0</output><button type="button" data-k="g" data-d="1" aria-label="Mais um gol de ${esc(p.name)}">+</button></div>
+      <div class="stp"><span>Assist.</span><button type="button" data-k="a" data-d="-1" aria-label="Menos uma assistência de ${esc(p.name)}">−</button><output data-k="a">0</output><button type="button" data-k="a" data-d="1" aria-label="Mais uma assistência de ${esc(p.name)}">+</button></div></li>`}).join('');
+  }
+  const lk=sumulaLocked(date),w=sumulaWindow(date),now=new Date();
+  const fmt=x=>`${['domingo','segunda','terça','quarta','quinta','sexta','sábado'][x.getDay()]} ${String(x.getDate()).padStart(2,'0')}/${String(x.getMonth()+1).padStart(2,'0')}`;
+  $('#sLock').className='lock '+(lk?'closed':isAdm&&(now>w.close||now<w.open)?'adm':'open');
+  $('#sLock').textContent=lk?(now<w.open?`A súmula abre ${fmt(w.open)} às 21h.`:`Súmula fechada desde ${fmt(w.close)} às 23h59. Só o administrador pode alterar.`)
+    :(isAdm&&(now>w.close||now<w.open))?`Súmula fechada para os jogadores. Você é administrador e pode corrigir.`
+    :`Súmula aberta até ${fmt(w.close)} às 23h59.${isAdm?' Você é administrador.':''}`;
+  for(const b of $('#sList').querySelectorAll('button'))b.disabled=lk;
+  for(const li of $('#sList').children){const st=stats.get(date+'_'+li.dataset.id)||{g:0,a:0};
+    li.querySelector('output[data-k=g]').textContent=st.g||0;li.querySelector('output[data-k=a]').textContent=st.a||0;
+    li.classList.toggle('has',!!(st.g||st.a))}
+  filterSumula();
+}
+function saveStat(date,pid,k,d){
+  const id=date+'_'+pid,cur=stats.get(id)||{id,game:date,pid,g:0,a:0};
+  const nx={...cur,[k]:Math.max(0,(cur[k]||0)+d)};
+  stats.set(id,nx);renderStats();
+  if(!db){const arr=[...stats].filter(([,v])=>v.g||v.a);try{localStorage.setItem(LSS,JSON.stringify(arr))}catch(e){}return}
+  clearTimeout(timers[id]);
+  timers[id]=setTimeout(async()=>{
+    const v=stats.get(id);
+    try{if(v.g||v.a)await db.doc('stats/'+id).set({game:v.game,pid:v.pid,g:v.g,a:v.a});else await db.doc('stats/'+id).delete()}
+    catch(e){$('#sHint').textContent='Não consegui salvar o último lançamento. Se o erro continuar, seu acesso pode ser só de visualização.'}
+    delete timers[id];
+  },600);
+}
+$('#sList').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||b.disabled||sumulaLocked($('#sDate').value||lastThursday()))return;
+  saveStat($('#sDate').value||lastThursday(),b.closest('li').dataset.id,b.dataset.k,+b.dataset.d)});
+function filterSumula(){const q=$('#sQ').value.trim().toLowerCase();
+  for(const li of $('#sList').children){const p=byId(li.dataset.id);li.hidden=!!q&&!(p&&p.name.toLowerCase().includes(q))}}
+$('#sQ').addEventListener('input',filterSumula);
+$('#sDate').addEventListener('change',()=>{sKey='';renderSumula()});
+
+/* ---------- ranking ---------- */
+function periods(){
+  const set=new Set(),now=lastThursday();
+  set.add(rMode==='mes'?now.slice(0,7):now.slice(0,4));
+  for(const st of stats.values())set.add(rMode==='mes'?st.game.slice(0,7):st.game.slice(0,4));
+  for(const g of games)set.add(rMode==='mes'?g.id.slice(0,7):g.id.slice(0,4));
+  return [...set].sort().reverse();
+}
+function renderRank(){
+  const ps=periods();if(!ps.includes(rPer))rPer=ps[0];
+  $('#rPer').innerHTML=ps.map(p=>`<option value="${p}" ${p===rPer?'selected':''}>${rMode==='mes'?MES[+p.slice(5,7)-1]+' de '+p.slice(0,4):p}</option>`).join('');
+  const agg=new Map();const get=pid=>{if(!agg.has(pid))agg.set(pid,{pid,g:0,a:0,j:0});return agg.get(pid)};
+  for(const st of stats.values())if(st.game.startsWith(rPer)){const o=get(st.pid);o.g+=st.g||0;o.a+=st.a||0}
+    const val=o=>rSort==='g'?o.g:rSort==='a'?o.a:o.g+o.a;
+  const rows=[...agg.values()].filter(o=>{const p=byId(o.pid);return p&&!p.guest&&(o.g||o.a)})
+    .sort((x,y)=>val(y)-val(x)||(y.g+y.a)-(x.g+x.a)||y.g-x.g||byId(x.pid).name.localeCompare(byId(y.pid).name,'pt'));
+  let pos=0,prev=null;
+  const on=k=>k===rSort?' class="on"':'';
+  $('#rank').innerHTML=`<thead><tr><th>#</th><th>Jogador</th><th${on('g')}>Gols</th><th${on('a')}>Assist.</th><th${on('t')}>G+A</th></tr></thead><tbody>`+
+    (rows.length?rows.map((o,i)=>{const v=val(o);if(v!==prev){pos=i+1;prev=v}const p=byId(o.pid);
+      return `<tr class="${pos<=3?'top':''} ${pos===1?'top1':''}"><td class="pos">${pos}</td><td><span class="who"><span class="av">${avatar(p)}</span>${esc(p.name)}</span></td><td${on('g')}>${o.g}</td><td${on('a')}>${o.a}</td><td${on('t')}>${o.g+o.a}</td></tr>`}).join('')
+    :`<tr><td colspan="5" class="empty2">Nenhum gol ou assistência lançado nesse período.</td></tr>`)+'</tbody>';
+}
+function renderStats(){if(!$('#sDate').value)$('#sDate').value=lastThursday();renderSumula();renderRank()}
+$('#rMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rMode=b.dataset.m;rPer='';
+  for(const x of $('#rMode').children)x.setAttribute('aria-pressed',x===b);renderRank()});
+$('#rSort').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;rSort=b.dataset.s;
+  for(const x of $('#rSort').children)x.setAttribute('aria-pressed',x===b);renderRank()});
+$('#rPer').addEventListener('change',e=>{rPer=e.target.value;renderRank()});
+
+/* ---------- clima na hora da partida ---------- */
+const ICO={
+ limpo:'<circle cx="34" cy="30" r="16" fill="#ffec00"/><circle cx="41" cy="24" r="14" fill="#141414"/><circle cx="14" cy="14" r="1.6" fill="#fff"/><circle cx="52" cy="48" r="1.4" fill="#fff"/><circle cx="10" cy="40" r="1.2" fill="#fff"/>',
+ nuvens:'<circle cx="40" cy="22" r="11" fill="#ffec00"/><circle cx="45" cy="18" r="9.5" fill="#141414"/><path d="M14 46a9 9 0 0 1 3-17 12 12 0 0 1 23 3 8 8 0 0 1 2 14Z" fill="#d9dde3"/>',
+ nublado:'<path d="M10 44a9 9 0 0 1 3-17 13 13 0 0 1 25 3 8 8 0 0 1 2 14Z" fill="#9aa3ad"/><path d="M22 50a9 9 0 0 1 3-17 13 13 0 0 1 25 3 8 8 0 0 1 2 14Z" fill="#d9dde3"/>',
+ chuva:'<path d="M12 38a9 9 0 0 1 3-17 13 13 0 0 1 25 3 8 8 0 0 1 2 14Z" fill="#d9dde3"/><path d="M20 44l-3 8M30 44l-3 8M40 44l-3 8" stroke="#5b9dff" stroke-width="3.5" stroke-linecap="round"/>',
+ tempestade:'<path d="M12 36a9 9 0 0 1 3-17 13 13 0 0 1 25 3 8 8 0 0 1 2 14Z" fill="#9aa3ad"/><path d="M32 38l-7 12h7l-4 10 12-15h-7l4-7Z" fill="#ffec00"/><path d="M18 42l-3 7M46 42l-3 7" stroke="#5b9dff" stroke-width="3.5" stroke-linecap="round"/>',
+ neblina:'<path d="M12 30a9 9 0 0 1 3-15 13 13 0 0 1 25 3 8 8 0 0 1 2 12Z" fill="#d9dde3"/><path d="M10 40h44M16 48h36M22 56h24" stroke="#9aa3ad" stroke-width="3.5" stroke-linecap="round"/>'};
+let wx=null,wxBusy=false;
+const LOC=(window.COMDOR_CONFIG&&COMDOR_CONFIG.local)||{lat:-22.51,lon:-43.19};
+function wmo(c){if(c===0)return['limpo','Céu limpo'];if(c<=2)return['nuvens','Poucas nuvens'];if(c===3)return['nublado','Nublado'];
+  if(c===45||c===48)return['neblina','Neblina'];if(c>=95)return['tempestade','Trovoadas'];if(c>=80)return['chuva','Pancadas de chuva'];
+  if(c>=71&&c<=77)return['chuva','Chuva'];if(c>=61)return['chuva','Chuva'];if(c>=51)return['chuva','Garoa'];return['nuvens','Variável']}
+function showWx(){
+  const id=gameDate();
+  $('#wxW').textContent=`Quinta ${br(id)} às 21h · Esporte Verde, Castelânea · Petrópolis`;
+  if(!wx||wx.id!==id){$('#wxIco').innerHTML=ICO.nuvens;$('#wxT').textContent='–°';$('#wxC').textContent=wxBusy?'Buscando a previsão…':'Clima na hora do jogo';$('#wxR').textContent='–';$('#wxV').textContent='–';$('#wxS').textContent='';return}
+  $('#wxIco').innerHTML=ICO[wx.icon]||ICO.nuvens;
+  $('#wxT').textContent=Number.isFinite(wx.temp)?Math.round(wx.temp)+'°':'–°';
+  $('#wxC').textContent=wx.cond;
+  $('#wxR').textContent=Number.isFinite(wx.rain)?Math.round(wx.rain)+'%':'–';
+  $('#wxV').textContent=Number.isFinite(wx.wind)?Math.round(wx.wind)+' km/h':'–';
+  const t=new Date(wx.at);$('#wxS').textContent=`Previsão Open-Meteo para as 21h · atualizada às ${t.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+}
+async function loadWeather(){
+  const id=gameDate();if(wxBusy)return;wxBusy=true;$('#wxBtn').disabled=true;showWx();
+  try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${LOC.lat}&longitude=${LOC.lon}&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&timezone=America%2FSao_Paulo&start_date=${id}&end_date=${id}`;
+    const r=await fetch(u);if(!r.ok)throw 0;const j=await r.json();
+    const i=(j.hourly.time||[]).indexOf(id+'T21:00');if(i<0)throw 0;
+    const [icon,cond]=wmo(j.hourly.weather_code[i]);
+    wx={id,icon,cond,temp:j.hourly.temperature_2m[i],rain:j.hourly.precipitation_probability[i],wind:j.hourly.wind_speed_10m[i],at:Date.now()};
+  }catch(e){if(!wx||wx.id!==id)$('#wxC').textContent='Não consegui buscar a previsão agora'}
+  wxBusy=false;$('#wxBtn').disabled=false;showWx();if(!wx||wx.id!==id)$('#wxC').textContent='Previsão ainda não disponível';
+}
+$('#wxBtn').addEventListener('click',()=>loadWeather(true));
+
+/* ---------- acesso (admin) ---------- */
+let membros=[],admins=[];
+function renderAcesso(){
+  $('#pAcc').hidden=!(db&&isAdm);if(!db||!isAdm)return;
+  const all=[...new Set([...membros,...admins])].sort();
+  $('#accL').innerHTML=all.length?all.map(e=>`<li data-e="${esc(e)}"><span>${esc(e)}</span><label><input type="checkbox" class="adm" ${admins.includes(e)?'checked':''}> adm</label><button type="button" class="danger rm">Remover</button></li>`).join(''):'<li>Nenhum e-mail liberado ainda.</li>';
+}
+$('#accF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#accE').value.trim().toLowerCase();if(!em)return;
+  try{await db.doc('membros/'+em).set({at:Date.now()});$('#accE').value=''}catch(err){alertMsg('Não consegui liberar esse e-mail.')}});
+$('#accL').addEventListener('change',async e=>{if(!e.target.classList.contains('adm'))return;const em=e.target.closest('li').dataset.e;
+  try{if(e.target.checked){await db.doc('membros/'+em).set({at:Date.now()});await db.doc('admins/'+em).set({at:Date.now()})}else await db.doc('admins/'+em).delete()}catch(err){alertMsg('Não consegui mudar.')}});
+$('#accL').addEventListener('click',async e=>{const b=e.target.closest('.rm');if(!b)return;const li=b.closest('li'),em=li.dataset.e;
+  if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Confirmar';return}
+  try{await db.doc('admins/'+em).delete();await db.doc('membros/'+em).delete()}catch(err){alertMsg('Não consegui remover.')}});
+function alertMsg(m){$('#impMsg').textContent=m;const p=$('#pAcc .hint');if(p)p.textContent=m}
+$('#impF').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f||!db)return;$('#impMsg').textContent='Importando…';
+  try{const d=JSON.parse(await f.text());const ops=[];
+    (d.players||[]).forEach(p=>ops.push(['players/'+p.id,p]));
+    (d.games||[]).forEach(g=>ops.push(['games/'+g.id,g]));
+    (d.stats||[]).forEach(st=>ops.push(['stats/'+st.id,{game:st.game,pid:st.pid,g:st.g||0,a:st.a||0}]));
+    for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(([p,v])=>b.set(db.doc(p),v));await b.commit()}
+    $('#impMsg').textContent=`Pronto: ${(d.players||[]).length} jogadores, ${(d.games||[]).length} peladas e ${(d.stats||[]).length} lançamentos importados.`;
+  }catch(err){$('#impMsg').textContent='Não consegui importar: '+(err.message||err)}
+  e.target.value='';
+});
+
+/* ---------- app instalável ---------- */
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ---------- abas (celular) ---------- */
+const TABS=['times','jogadores','sumula','ranking'];
+function setTab(t,push){if(!TABS.includes(t))t='times';document.body.dataset.tab=t;
+  for(const b of $('#tabs').children)b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');
+  if(push&&location.hash!=='#'+t)history.replaceState(null,'','#'+t);}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setTab(b.dataset.tab,true);window.scrollTo({top:0})});
+addEventListener('hashchange',()=>setTab(location.hash.slice(1),false));
+setTab(location.hash.slice(1)||'times',false);
+
+render();
+connect();
+}
+</script>
+</body>
+</html>

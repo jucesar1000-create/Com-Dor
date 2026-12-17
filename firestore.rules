@@ -1,0 +1,47 @@
+rules_version = '2';
+// Regras de segurança do app Com Dor.
+// Troque SEU_EMAIL@gmail.com pelo seu e-mail Google (o mesmo do config.js) e publique em
+// Firebase > Firestore Database > Regras.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signed() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    function isAdmin() {
+      return signed() && (email() in ['seu_email@gmail.com']
+        || exists(/databases/$(database)/documents/admins/$(email())));
+    }
+    function isMember() {
+      return isAdmin() || (signed() && exists(/databases/$(database)/documents/membros/$(email())));
+    }
+    // Súmula aberta de quinta 21h até sexta 23h59 (horário de Brasília, UTC-3).
+    // A data "AAAA-MM-DD" à 00h UTC + 24h = quinta 21h; + 51h = sexta 23h59.
+    function aberta(game) {
+      let p = game.split('-');
+      let base = timestamp.date(int(p[0]), int(p[1]), int(p[2]));
+      return request.time >= base + duration.value(24, 'h')
+          && request.time <= base + duration.value(51, 'h');
+    }
+
+    match /membros/{e} {
+      allow read: if isAdmin() || (signed() && e == email());
+      allow write: if isAdmin();
+    }
+    match /admins/{e} {
+      allow read: if isAdmin() || (signed() && e == email());
+      allow write: if isAdmin();
+    }
+    match /players/{id} {
+      allow read, write: if isMember();
+    }
+    match /games/{id} {
+      allow read, write: if isMember();
+    }
+    match /stats/{id} {
+      allow read: if isMember();
+      allow create, update: if isAdmin()
+        || (isMember() && request.resource.data.game == id.split('_')[0] && aberta(request.resource.data.game));
+      allow delete: if isAdmin() || (isMember() && aberta(resource.data.game));
+    }
+  }
+}
