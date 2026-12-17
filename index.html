@@ -52,7 +52,7 @@ header .since{font:700 15px Fredoka,sans-serif;background:var(--blk);color:var(-
 </style>
 <style>
 #gate{position:fixed;inset:0;z-index:50;background:var(--yel);display:grid;place-items:center;padding:24px;text-align:center}
-#gate[hidden]{display:none}
+#gate[hidden],#gate [hidden]{display:none}
 #gate .box{max-width:380px;display:grid;gap:16px;justify-items:center}
 #gate img{width:150px;border-radius:50%;background:#fff;border:6px solid var(--blk)}
 #gate h2{font:700 40px Fredoka,sans-serif;color:var(--acc);-webkit-text-stroke:1.5px var(--blk);paint-order:stroke fill}
@@ -72,6 +72,40 @@ header .since{font:700 15px Fredoka,sans-serif;background:var(--blk);color:var(-
     <button type="button" id="gIn"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Entrar com Google</button>
     <button type="button" class="out" id="gOut" hidden>Sair e usar outra conta</button>
     <p class="sm" id="gateSm"></p>
+  </div>
+</div>
+
+<style>
+#who{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.6);display:grid;place-items:end center}
+#who[hidden]{display:none}
+#who .sheet{background:var(--card);color:var(--ink);width:min(100%,560px);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-top:6px solid var(--acc)}
+#who h2{font:700 28px Fredoka,sans-serif;margin:0 0 4px}
+#who p{margin:0 0 10px;color:var(--mute);font-size:15px}
+#who input{width:100%;min-height:46px;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+#whoL{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;list-style:none;margin:0 0 12px;padding:0}
+#whoL button{width:100%;min-height:110px;display:grid;justify-items:center;align-content:center;gap:6px;border-radius:14px;padding:8px 4px;font-size:14px;line-height:1.15}
+#whoL button:hover{border-color:var(--acc)}
+#whoL .av{width:56px;height:56px;border-radius:50%;background:var(--bg);display:grid;place-items:center;overflow:hidden;font:800 22px "Barlow Condensed",sans-serif;border:2px solid var(--line)}
+#whoL .av img{width:100%;height:100%;object-fit:cover}
+#who .row2{display:flex;gap:8px;flex-wrap:wrap}
+#who .row2 button{flex:1 1 160px}
+#whoNew[hidden]{display:none}
+#whoNew{display:grid;gap:8px;margin-top:8px}
+.you{display:inline-block;font:700 11px Barlow,sans-serif;background:var(--blk);color:var(--yel);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+</style>
+<div id="who" hidden role="dialog" aria-modal="true" aria-labelledby="whoT">
+  <div class="sheet">
+    <h2 id="whoT">Quem é você?</h2>
+    <p>Toque no seu nome na lista da turma. É só uma vez: o app passa a saber que esta conta é sua.</p>
+    <input type="search" id="whoQ" placeholder="Buscar meu nome">
+    <ul id="whoL"></ul>
+    <div class="row2"><button type="button" id="whoNot">Não estou na lista</button><button type="button" id="whoLater">Agora não</button></div>
+    <form id="whoNew" hidden>
+      <input type="text" id="whoName" maxlength="30" placeholder="Seu nome ou apelido" required>
+      <div class="seg" id="whoPos"><label><input type="radio" name="wpos" value="D" checked>Defensor</label><label><input type="radio" name="wpos" value="M">Meia</label><label><input type="radio" name="wpos" value="A">Atacante</label></div>
+      <button class="primary" type="submit">Entrar na lista</button>
+    </form>
+    <p id="whoMsg" style="margin-top:8px;color:var(--acc)"></p>
   </div>
 </div>
 
@@ -224,7 +258,7 @@ form{display:grid;gap:14px}
             <label><input type="radio" name="pos" value="A">Atacante</label>
           </div>
         </div>
-        <div class="fl">Nível
+        <div class="fl" id="pfLevel">Nível (só o administrador vê)
           <div class="seg st" id="pfStars">
             <label><input type="radio" name="st" value="1">★</label>
             <label><input type="radio" name="st" value="2" checked>★★</label>
@@ -264,8 +298,9 @@ form{display:grid;gap:14px}
     </style>
     <section class="panel" id="pAcc" aria-labelledby="aTitle" hidden>
       <h2 id="aTitle">Acesso da turma</h2>
-      <p class="hint">Só quem estiver nesta lista entra no app, com a conta Google desse e-mail. Marque "adm" para quem também pode corrigir a súmula fechada e liberar acessos.</p>
+      <p class="hint">Só quem estiver nesta lista entra no app, com a conta Google desse e-mail. Administradores sorteiam os times, veem e editam as estrelas, corrigem a súmula fechada e liberam acessos.</p>
       <form id="accF" class="ctl"><input type="email" id="accE" placeholder="email@gmail.com" required style="flex:1 1 200px"><button class="primary" type="submit">Liberar</button></form>
+      <p class="hint" id="accNote"></p>
       <ul id="accL"></ul>
       <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600">Importar dados do app antigo</summary>
         <p class="hint">Escolha o arquivo <b>com-dor-dados.json</b>. Jogadores, súmulas e times confirmados com o mesmo código são substituídos.</p>
@@ -408,7 +443,8 @@ const br=id=>id.split('-').reverse().slice(0,2).join('/');
 function gameDate(){const d=new Date();if(d.getDay()===5&&d.getHours()<5)d.setDate(d.getDate()-1);d.setDate(d.getDate()+(4-d.getDay()+7)%7);return ymd(d)}
 function prevGame(){const g=gameDate();return games.filter(x=>x.id<g).sort((a,b)=>a.id<b.id?1:-1)[0]||null}
 function thisGame(){return games.find(x=>x.id===gameDate())||null}
-let isAdm=false;let stats=new Map();const LSS='pelada-stats-v1';const extra={};const timers={};
+let isAdm=false,isOwner=false;let niveis=new Map();
+const lvl=p=>(+niveis.get(p.id)||+p.stars||2);let stats=new Map();const LSS='pelada-stats-v1';const extra={};const timers={};
 let rMode='mes',rSort='g',rPer='';
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 // quinta mais recente que já aconteceu (quinta a partir das 21h conta como hoje)
@@ -419,7 +455,7 @@ const LS='pelada-players-v1';
 function loadLocal(){try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}}
 function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(players))}catch(e){$('#formMsg').textContent='Não consegui salvar neste aparelho (memória cheia?).'}}
 async function savePlayer(p){
-  if(db){await db.doc('players/'+p.id).set(p)}
+  if(db){const q={...p};delete q.stars;await db.doc('players/'+p.id).set(q)}
   else{const i=players.findIndex(x=>x.id===p.id);if(i>=0)players[i]=p;else players.push(p);saveLocal();render()}
 }
 async function patchPlayer(id,patch){
@@ -449,21 +485,26 @@ async function connect(){
     unsub.forEach(f=>f());unsub=[];db=null;
     if(!u){$('#gate').hidden=false;$('#gOut').hidden=true;$('#gIn').hidden=false;$('#gateMsg').textContent='Entre com sua conta Google para ver os times, a súmula e o ranking.';$('#me').hidden=true;return}
     const email=(u.email||'').toLowerCase();
-    let adm=(cfg.admins||[]).map(x=>x.toLowerCase()).includes(email),mem=adm;
+    const owner=String(cfg.owner||(cfg.admins||[])[0]||'').toLowerCase();isOwner=!!email&&email===owner;
+    let adm=isOwner||(cfg.admins||[]).map(x=>x.toLowerCase()).includes(email),mem=adm;
     try{if(!adm)adm=(await fs.doc('admins/'+email).get()).exists}catch(e){}
     try{if(!mem)mem=adm||(await fs.doc('membros/'+email).get()).exists}catch(e){}
     if(!mem){$('#gate').hidden=false;$('#gIn').hidden=true;$('#gOut').hidden=false;
       $('#gateMsg').textContent=`Acesso ainda não liberado para ${email}.`;$('#gateSm').textContent='Peça ao administrador da pelada para liberar esse e-mail e depois abra o app de novo.';return}
-    $('#gate').hidden=true;$('#me').hidden=false;$('#meEmail').textContent=email+(adm?' · administrador':'');
+    $('#gate').hidden=true;$('#me').hidden=false;$('#meEmail').textContent=email+(isOwner?' · dono':adm?' · administrador':'');$('#meEmail').dataset.base=$('#meEmail').textContent;
     db=fs;isAdm=adm;
     const t=setTimeout(()=>{$('#status').textContent='A conexão está lenta… aguardando a lista.'},10000);
     unsub.push(db.collection('stats').onSnapshot(snap=>{const m=new Map(snap.docs.map(x=>[x.id,{...x.data(),id:x.id}]));for(const k in timers)if(stats.has(k))m.set(k,stats.get(k));stats=m;renderStats()},()=>{}));
+    myEmail=email;
+    unsub.push(db.collection('vinculos').onSnapshot(snap=>{vinculos=new Map(snap.docs.map(x=>[x.id,x.data().pid]));donos=new Map([...vinculos].map(([e,p])=>[p,e]));myPid=vinculos.get(myEmail)||null;vincLoaded=true;render();renderAcesso()},()=>{}));
     unsub.push(db.collection('games').onSnapshot(snap=>{games=snap.docs.map(x=>({...x.data(),id:x.data().id||x.id}));render()},()=>{}));
     unsub.push(db.collection('players').onSnapshot(snap=>{
       clearTimeout(t);players=snap.docs.map(s=>({...s.data(),id:s.data().id||s.id}));
+      if(adm)migrateStars();
       $('#status').textContent='Lista compartilhada com a turma.';render();
     },err=>{clearTimeout(t);$('#status').textContent='Não consegui ler a lista agora. Recarregue a página.'}));
-    if(adm){unsub.push(db.collection('membros').onSnapshot(snap=>{membros=snap.docs.map(x=>x.id).sort();renderAcesso()},()=>{}));
+    if(adm){unsub.push(db.collection('niveis').onSnapshot(snap=>{niveis=new Map(snap.docs.map(x=>[x.id,+x.data().stars||2]));render()},()=>{}));
+            unsub.push(db.collection('membros').onSnapshot(snap=>{membros=snap.docs.map(x=>x.id).sort();renderAcesso()},()=>{}));
             unsub.push(db.collection('admins').onSnapshot(snap=>{admins=snap.docs.map(x=>x.id);renderAcesso()},()=>{}));}
     renderAcesso();loadWeather(false);
   });
@@ -477,7 +518,7 @@ function render(){
   $('#list').innerHTML=shown.length?shown.map(p=>`<li class="${p.in?'on':''}" data-id="${esc(p.id)}">
     <input type="checkbox" class="chk" ${p.in?'checked':''} aria-label="${esc(p.name)} vai jogar">
     <div class="av">${avatar(p)}</div>
-    <div class="nm"><b>${esc(p.name)}${p.guest?'<span class="tag">convidado</span>':''}</b><span><span class="pos ${esc(p.pos)}">${esc((POS[p.pos]||'').slice(0,3).toUpperCase())}</span><span class="stars">${star(+p.stars||1)}</span>${+p.age?` · ${+p.age} anos`:''}</span></div>
+    <div class="nm"><b>${esc(p.name)}${p.id===myPid?'<span class="you">você</span>':''}${p.guest?'<span class="tag">convidado</span>':''}</b><span><span class="pos ${esc(p.pos)}">${esc((POS[p.pos]||'').slice(0,3).toUpperCase())}</span>${isAdm?`<span class="stars">${star(lvl(p))}</span>`:''}${+p.age?` · ${+p.age} anos`:''}</span></div>
     <button class="ed">Editar</button></li>`).join(''):`<li style="justify-content:center;color:var(--mute)">${players.length?'Ninguém com esse nome.':'Nenhum jogador cadastrado ainda.'}</li>`;
   const on=players.filter(p=>p.in);
   const n=on.length;
@@ -486,7 +527,9 @@ function render(){
   $('#count').className=n===12?'ok':'';
   const c={D:0,M:0,A:0};on.forEach(p=>c[p.pos]=(c[p.pos]||0)+1);
   $('#mix').textContent=n?`Confirmados: ${c.D} defensores, ${c.M} meias, ${c.A} atacantes. Ideal para 3-2-1: 6, 4 e 2.`+(n>12?' Com mais de 12, os que sobrarem viram reservas.':''):'';
-  $('#sortBtn').disabled=n<2;
+  $('#sortBtn').disabled=n<2;$('#sortBtn').hidden=!isAdm;$('#pfLevel').hidden=!isAdm;
+  if(!isAdm)showConfirmed();
+  checkWho();
   renderStats();
   const pg=prevGame();$('#prevInfo').textContent=pg?`Última pelada salva: ${br(pg.id)}. O sorteio evita repetir aqueles times.`:'';
 }
@@ -507,10 +550,11 @@ let editing=null,photo='',delArm=false;
 function setAv(){$('#pfAv').innerHTML=photo?`<img alt="" src="${safeImg(photo)}">`:'foto';$('#pfNoPhoto').hidden=!photo}
 function resetForm(){editing=null;photo='';delArm=false;$('#pf').reset();setAv();$('#fTitle').textContent='Cadastrar jogador';$('#pfSave').textContent='Salvar jogador';$('#pfCancel').hidden=true;$('#pfDel').hidden=true;$('#pfDel').textContent='Excluir';$('#formMsg').textContent=''}
 function edit(p){
+  setTimeout(()=>{$('#pfDel').hidden=!isAdm},0);
   editing=p.id;photo=safeImg(p.photo);delArm=false;setAv();
   $('#pfName').value=p.name;$('#pfAge').value=p.age||'';$('#pfGuest').checked=!!p.guest;
   document.querySelector(`#pfPos input[value="${p.pos}"]`).checked=true;
-  document.querySelector(`#pfStars input[value="${+p.stars||1}"]`).checked=true;
+  document.querySelector(`#pfStars input[value="${lvl(p)}"]`).checked=true;
   $('#fTitle').textContent='Editar jogador';$('#pfSave').textContent='Salvar alterações';
   $('#pfCancel').hidden=false;$('#pfDel').hidden=false;$('#pfDel').textContent='Excluir';$('#formMsg').textContent='';
   $('#pf').scrollIntoView({behavior:'smooth',block:'start'});$('#pfName').focus({preventScroll:true});
@@ -536,11 +580,13 @@ $('#pf').addEventListener('submit',async e=>{
   if(!name){$('#formMsg').textContent='Coloque o nome.';return}
   const old=players.find(x=>x.id===editing);
   const p={id:editing||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name,
-    pos:document.querySelector('#pfPos input:checked').value,stars:+document.querySelector('#pfStars input:checked').value,
+    pos:document.querySelector('#pfPos input:checked').value,
     photo:photo||'',in:old?!!old.in:true,guest:$('#pfGuest').checked};
   const ag=parseInt($('#pfAge').value,10);if(ag>=5&&ag<=99)p.age=ag;
+  const stars=+document.querySelector('#pfStars input:checked').value;
+  if(!db)p.stars=isAdm?stars:(old&&old.stars)||2;
   $('#pfSave').disabled=true;
-  try{await savePlayer(p);resetForm();$('#pfName').focus()}catch(err){$('#formMsg').textContent='Não consegui salvar. Se a foto for o problema, tente sem foto.'}
+  try{await savePlayer(p);if(db&&isAdm&&(!old||lvl(old)!==stars||!niveis.has(p.id)))await db.doc('niveis/'+p.id).set({stars});resetForm();$('#pfName').focus()}catch(err){$('#formMsg').textContent='Não consegui salvar. Se a foto for o problema, tente sem foto.'}
   $('#pfSave').disabled=false;
 });
 
@@ -623,18 +669,19 @@ function split(list,prev){
 }
 
 /* ---------- resultado ---------- */
-function teamHTML(name,cls,team,info){
+function teamHTML(name,cls,team,info,show=true){
   const by={A:[],M:[],D:[],R:[]};team.forEach((p,i)=>by[info.slots[i]].push(p));
   const chip=(p,slot)=>{const imp=slot!=='R'&&p.pos!==slot;
-    return `<div class="pl"><div class="av">${avatar(p)}</div><b>${esc(p.name)}</b><span class="stars">${star(p.stars)}</span>${p.guest?'<br><span class="imp">convidado</span>':''}${imp?`<br><span class="imp">${esc(POSs[p.pos])} ${({D:'na zaga',M:'no meio',A:'no ataque'})[slot]}</span>`:''}</div>`};
+    return `<div class="pl"><div class="av">${avatar(p)}</div><b>${esc(p.name)}</b>${show?`<span class="stars">${star(p.stars)}</span>`:''}${p.guest?'<br><span class="imp">convidado</span>':''}${imp?`<br><span class="imp">${esc(POSs[p.pos])} ${({D:'na zaga',M:'no meio',A:'no ataque'})[slot]}</span>`:''}</div>`};
   const row=s=>by[s].length?`<div class="row" aria-label="${SLOT[s]}">${by[s].map(p=>chip(p,s)).join('')}</div>`:'';
   const col=cls==='ta'?'#c8102e':'#1d4ed8';
-  return `<article class="team ${cls}"><div class="kit"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M20 3 L8 8 L1 22 L11 27 L14 21 L14 57 L50 57 L50 21 L53 27 L63 22 L56 8 L44 3 Q32 12 20 3Z" fill="${col}" stroke="#fff" stroke-width="2.5"/><path d="M8 8 Q32 26 56 8 L52 14 Q32 30 12 14Z" fill="#fff"/><circle cx="41" cy="31" r="6.5" fill="#ffec00" stroke="#ff6a13" stroke-width="2"/><path d="M36.5 31 L41 29 L45.5 30.5 L41 32.5Z" fill="#141414"/></svg><h2>${name}<small>${info.st} estrelas${(()=>{const a=team.filter(p=>+p.age);return a.length?` · média ${Math.round(a.reduce((x,p)=>x+ +p.age,0)/a.length)} anos`:''})()}</small></h2></div>
+  return `<article class="team ${cls}"><div class="kit"><svg viewBox="0 0 64 60" aria-hidden="true"><path d="M20 3 L8 8 L1 22 L11 27 L14 21 L14 57 L50 57 L50 21 L53 27 L63 22 L56 8 L44 3 Q32 12 20 3Z" fill="${col}" stroke="#fff" stroke-width="2.5"/><path d="M8 8 Q32 26 56 8 L52 14 Q32 30 12 14Z" fill="#fff"/><circle cx="41" cy="31" r="6.5" fill="#ffec00" stroke="#ff6a13" stroke-width="2"/><path d="M36.5 31 L41 29 L45.5 30.5 L41 32.5Z" fill="#141414"/></svg><h2>${name}<small>${show?info.st+' estrelas':''}${(()=>{const a=team.filter(p=>+p.age);return a.length?`${show?' · ':''}média ${Math.round(a.reduce((x,p)=>x+ +p.age,0)/a.length)} anos`:''})()}</small></h2></div>
     <div class="pitch">${row('A')}${row('M')}${row('D')}</div>
     ${by.R.length?`<div class="res"><b>Reservas</b><div class="row">${by.R.map(p=>chip(p,'R')).join('')}</div></div>`:''}</article>`;
 }
 function draw(){
-  const on0=players.filter(p=>p.in).map(p=>({...p,stars:+p.stars||1}));
+  if(!isAdm)return;
+  const on0=players.filter(p=>p.in).map(p=>({...p,stars:lvl(p)}));
   const known=on0.filter(p=>+p.age>0),mean=known.length?known.reduce((x,p)=>x+ +p.age,0)/known.length:30;
   const on=on0.map(p=>({...p,ageF:+p.age>0?+p.age:mean}));
   if(on.length<2)return;
@@ -651,15 +698,22 @@ function draw(){
   setTab('times',true);
   $('#result').scrollIntoView({behavior:'smooth',block:'start'});
 }
+function showConfirmed(){
+  const g=thisGame();$('#eq').hidden=true;$('#bar').hidden=true;
+  if(!g||!g.As){$('#teams').innerHTML=`<div class="empty"><div class="ghost"><i></i><i></i><i></i><i></i><i></i><i></i></div>Os times da quinta ${br(gameDate())} ainda não foram sorteados pelo administrador.</div>`;return}
+  const side=(ids,sl)=>{const t=[],s2=[];ids.forEach((id,i)=>{const p=byId(id);if(p){t.push(p);s2.push(sl[i]||'R')}});return[t,{slots:s2}]};
+  const [A,a]=side(g.A,g.As),[B,b]=side(g.B,g.Bs||[]);
+  $('#teams').innerHTML=`<p style="color:#fff;font-weight:600;margin:0 0 12px">Times confirmados para a quinta ${br(g.id)}</p><div class="teams">${teamHTML('Time Vermelho','ta',A,a,false)}${teamHTML('Time Azul','tb',B,b,false)}</div>`;
+}
 function teamText(name,team,info){
   const order={D:0,M:1,A:2,R:3};
-  return `*${name}* (${info.st}★)\n`+team.map((p,i)=>({p,s:info.slots[i]})).sort((x,y)=>order[x.s]-order[y.s])
-    .map(({p,s})=>`${SLOT[s]}: ${p.name}${p.guest?' (convidado)':''} ${star(p.stars)}`).join('\n');
+  return `*${name}*\n`+team.map((p,i)=>({p,s:info.slots[i]})).sort((x,y)=>order[x.s]-order[y.s])
+    .map(({p,s})=>`${SLOT[s]}: ${p.name}${p.guest?' (convidado)':''}`).join('\n');
 }
 $('#sortBtn').addEventListener('click',draw);
 $('#confirm').addEventListener('click',async()=>{
   if(!lastTeams)return;const r=lastTeams,id=gameDate();
-  const g={id,A:r.A.map(p=>p.id),B:r.B.map(p=>p.id),An:r.A.map(p=>p.name),Bn:r.B.map(p=>p.name),at:Date.now()};
+  const g={id,A:r.A.map(p=>p.id),B:r.B.map(p=>p.id),As:r.a.slots,Bs:r.b.slots,An:r.A.map(p=>p.name),Bn:r.B.map(p=>p.name),at:Date.now()};
   $('#confirm').disabled=true;
   try{
     if(db)await db.doc('games/'+id).set(g);
@@ -797,25 +851,63 @@ async function loadWeather(){
 }
 $('#wxBtn').addEventListener('click',()=>loadWeather(true));
 
+/* ---------- quem é você ---------- */
+function checkWho(){
+  if(!db||!vincLoaded)return;
+  const mp=myPid&&byId(myPid);
+  if(mp)$('#meEmail').textContent=`${mp.name} · ${$('#meEmail').dataset.base||''}`;
+  const show=!myPid&&!whoSkip&&players.length>0;
+  if(show&&$('#who').hidden){$('#who').hidden=false;renderWho()}else if(!show)$('#who').hidden=true;else renderWho();
+}
+function renderWho(){
+  const q=$('#whoQ').value.trim().toLowerCase();
+  const free=players.filter(p=>!donos.has(p.id)&&!p.guest&&(!q||p.name.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name,'pt'));
+  $('#whoL').innerHTML=free.length?free.map(p=>`<li><button type="button" data-id="${esc(p.id)}"><span class="av">${avatar(p)}</span>${esc(p.name)}</button></li>`).join(''):'<li style="grid-column:1/-1;color:var(--mute)">Ninguém livre com esse nome.</li>';
+}
+async function claim(pid){
+  $('#whoMsg').textContent='Salvando…';
+  try{const b=db.batch();b.set(db.doc('vinculos/'+myEmail),{pid,at:Date.now()});b.set(db.doc('donos/'+pid),{email:myEmail});await b.commit();$('#whoMsg').textContent='';$('#who').hidden=true}
+  catch(e){$('#whoMsg').textContent='Não deu: esse jogador já foi escolhido por outra conta. Fale com o administrador.'}
+}
+$('#whoQ').addEventListener('input',renderWho);
+$('#whoL').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b)claim(b.dataset.id)});
+$('#whoLater').addEventListener('click',()=>{whoSkip=true;$('#who').hidden=true});
+$('#whoNot').addEventListener('click',()=>{$('#whoNew').hidden=false;$('#whoName').focus()});
+$('#whoNew').addEventListener('submit',async e=>{e.preventDefault();const name=$('#whoName').value.trim();if(!name)return;
+  const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  try{await db.doc('players/'+id).set({id,name,pos:document.querySelector('#whoPos input:checked').value,photo:'',in:false,guest:false});await claim(id)}
+  catch(err){$('#whoMsg').textContent='Não consegui criar seu cadastro agora.'}});
+
 /* ---------- acesso (admin) ---------- */
-let membros=[],admins=[];
+// estrelas antigas guardadas no jogador vão para "niveis", que só administradores leem
+let migrating=false;
+async function migrateStars(){
+  if(migrating||!db||!isAdm)return;const old=players.filter(p=>p.stars!==undefined);if(!old.length)return;migrating=true;
+  try{for(const p of old){if(!niveis.has(p.id))await db.doc('niveis/'+p.id).set({stars:+p.stars||2});
+    await db.doc('players/'+p.id).update({stars:firebase.firestore.FieldValue.delete()})}}catch(e){}
+  migrating=false;
+}
+let membros=[],admins=[];let vinculos=new Map(),donos=new Map(),myEmail='',myPid=null,whoSkip=false,vincLoaded=false;
 function renderAcesso(){
   $('#pAcc').hidden=!(db&&isAdm);if(!db||!isAdm)return;
   const all=[...new Set([...membros,...admins])].sort();
-  $('#accL').innerHTML=all.length?all.map(e=>`<li data-e="${esc(e)}"><span>${esc(e)}</span><label><input type="checkbox" class="adm" ${admins.includes(e)?'checked':''}> adm</label><button type="button" class="danger rm">Remover</button></li>`).join(''):'<li>Nenhum e-mail liberado ainda.</li>';
+  const own=String((window.COMDOR_CONFIG||{}).owner||'').toLowerCase();
+  $('#accL').innerHTML=all.length?all.map(e=>{const a=admins.includes(e),lock=!isOwner&&a;const lp=vinculos.get(e),pl=lp&&byId(lp);return `<li data-e="${esc(e)}"><span>${esc(e)}${pl?`<br><small style="font-weight:400;color:var(--mute)">é ${esc(pl.name)}</small> <button type="button" class="unl" style="min-height:32px;font-size:12px">desvincular</button>`:''}</span><label><input type="checkbox" class="adm" ${a?'checked':''} ${isOwner?'':'disabled'}> adm</label>${e===own||lock?'':'<button type="button" class="danger rm">Remover</button>'}</li>`}).join(''):'<li>Nenhum e-mail liberado ainda.</li>';
+  $('#accNote').textContent=isOwner?'Só você, como dono, pode marcar ou desmarcar administradores.':'Só o dono do app pode marcar administradores.';
 }
 $('#accF').addEventListener('submit',async e=>{e.preventDefault();const em=$('#accE').value.trim().toLowerCase();if(!em)return;
   try{await db.doc('membros/'+em).set({at:Date.now()});$('#accE').value=''}catch(err){alertMsg('Não consegui liberar esse e-mail.')}});
 $('#accL').addEventListener('change',async e=>{if(!e.target.classList.contains('adm'))return;const em=e.target.closest('li').dataset.e;
   try{if(e.target.checked){await db.doc('membros/'+em).set({at:Date.now()});await db.doc('admins/'+em).set({at:Date.now()})}else await db.doc('admins/'+em).delete()}catch(err){alertMsg('Não consegui mudar.')}});
-$('#accL').addEventListener('click',async e=>{const b=e.target.closest('.rm');if(!b)return;const li=b.closest('li'),em=li.dataset.e;
+$('#accL').addEventListener('click',async e=>{const u=e.target.closest('.unl');if(u){const em=u.closest('li').dataset.e,pid=vinculos.get(em);try{const b=db.batch();b.delete(db.doc('vinculos/'+em));if(pid)b.delete(db.doc('donos/'+pid));await b.commit()}catch(err){alertMsg('Não consegui desvincular.')}return}
+  const b=e.target.closest('.rm');if(!b)return;const li=b.closest('li'),em=li.dataset.e;
   if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Confirmar';return}
   try{await db.doc('admins/'+em).delete();await db.doc('membros/'+em).delete()}catch(err){alertMsg('Não consegui remover.')}});
 function alertMsg(m){$('#impMsg').textContent=m;const p=$('#pAcc .hint');if(p)p.textContent=m}
 $('#impF').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f||!db)return;$('#impMsg').textContent='Importando…';
   try{const d=JSON.parse(await f.text());const ops=[];
-    (d.players||[]).forEach(p=>ops.push(['players/'+p.id,p]));
+    (d.players||[]).forEach(p=>{const q={...p};delete q.stars;ops.push(['players/'+p.id,q]);if(p.stars)ops.push(['niveis/'+p.id,{stars:+p.stars}])});
     (d.games||[]).forEach(g=>ops.push(['games/'+g.id,g]));
     (d.stats||[]).forEach(st=>ops.push(['stats/'+st.id,{game:st.game,pid:st.pid,g:st.g||0,a:st.a||0}]));
     for(let i=0;i<ops.length;i+=400){const b=db.batch();ops.slice(i,i+400).forEach(([p,v])=>b.set(db.doc(p),v));await b.commit()}
