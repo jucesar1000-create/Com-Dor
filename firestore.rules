@@ -1,21 +1,19 @@
 rules_version = '2';
-// Regras de segurança do app Com Dor.
-// Troque SEU_EMAIL@gmail.com pelo seu e-mail Google (o mesmo do config.js) e publique em
-// Firebase > Firestore Database > Regras.
+// Regras de segurança do app Com Dor. Dono: jucesar1000@gmail.com.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signed() { return request.auth != null && request.auth.token.email_verified == true; }
     function email() { return request.auth.token.email.lower(); }
+    // Só o dono marca ou desmarca administradores.
+    function isOwner() { return signed() && email() == 'jucesar1000@gmail.com'; }
     function isAdmin() {
-      return signed() && (email() in ['seu_email@gmail.com']
-        || exists(/databases/$(database)/documents/admins/$(email())));
+      return isOwner() || (signed() && exists(/databases/$(database)/documents/admins/$(email())));
     }
     function isMember() {
       return isAdmin() || (signed() && exists(/databases/$(database)/documents/membros/$(email())));
     }
     // Súmula aberta de quinta 21h até sexta 23h59 (horário de Brasília, UTC-3).
-    // A data "AAAA-MM-DD" à 00h UTC + 24h = quinta 21h; + 51h = sexta 23h59.
     function aberta(game) {
       let p = game.split('-');
       let base = timestamp.date(int(p[0]), int(p[1]), int(p[2]));
@@ -23,19 +21,41 @@ service cloud.firestore {
           && request.time <= base + duration.value(51, 'h');
     }
 
+    match /admins/{e} {
+      allow read: if isAdmin() || (signed() && e == email());
+      allow write: if isOwner();
+    }
     match /membros/{e} {
       allow read: if isAdmin() || (signed() && e == email());
       allow write: if isAdmin();
     }
-    match /admins/{e} {
-      allow read: if isAdmin() || (signed() && e == email());
-      allow write: if isAdmin();
+    // "Quem é você": cada conta escolhe um jogador, e cada jogador só pode ter uma conta.
+    match /vinculos/{e} {
+      allow read: if isMember();
+      allow create: if isMember() && e == email()
+        && getAfter(/databases/$(database)/documents/donos/$(request.resource.data.pid)).data.email == e;
+      allow update, delete: if isAdmin();
     }
+    match /donos/{pid} {
+      allow read: if isMember();
+      allow create: if isMember() && request.resource.data.email == email()
+        && getAfter(/databases/$(database)/documents/vinculos/$(email())).data.pid == pid;
+      allow update, delete: if isAdmin();
+    }
+    // Estrelas de cada jogador: só administradores leem e editam.
+    match /niveis/{id} {
+      allow read, write: if isAdmin();
+    }
+    // Jogadores: a turma vê e edita nome, foto, posição e presença, mas nunca estrelas.
     match /players/{id} {
-      allow read, write: if isMember();
+      allow read: if isMember();
+      allow create, update: if isMember() && !request.resource.data.keys().hasAny(['stars']);
+      allow delete: if isAdmin();
     }
+    // Times confirmados: todos veem, só administradores sorteiam e salvam.
     match /games/{id} {
-      allow read, write: if isMember();
+      allow read: if isMember();
+      allow write: if isAdmin();
     }
     match /stats/{id} {
       allow read: if isMember();
