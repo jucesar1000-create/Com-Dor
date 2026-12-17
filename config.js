@@ -1,17 +1,13 @@
-// Configuração do app Com Dor.
-// 1) Cole aqui o "firebaseConfig" do seu projeto Firebase (Configurações do projeto > Seus apps > App da Web).
-// 2) Coloque em "admins" o seu e-mail Google (o mesmo que estiver no arquivo firestore.rules).
-// Esses dados não são senha: o Firebase foi feito para que fiquem no site. Quem protege os dados são as regras do firestore.rules.
+// Configuração do app Com Dor (Firebase do projeto com-dor). Esses dados não são senha: quem protege os dados são as regras do Firestore.
 window.COMDOR_CONFIG = {
-  firebase: {
-    apiKey: "firebaseConfig",
-    authDomain: "firebaseConfig.firebaseapp.com",
-    projectId: "firebaseConfig",
-    storageBucket: "firebaseConfig.appspot.com",
-    messagingSenderId: "firebaseConfig",
-    appId: "firebaseConfig"
-  },
-  admins: ["SEU_EMAIL@gmail.com"],
-  // Esporte Verde, Castelânea – Petrópolis (usado na previsão do tempo)
-  local: { lat: -22.51, lon: -43.19 }
+firebase: {
+apiKey: "AIzaSyD3RNQhVVBNxegELFMt8zgJUTgBVWFXZ-w",
+authDomain: "com-dor.firebaseapp.com",
+projectId: "com-dor",
+storageBucket: "com-dor.firebasestorage.app",
+messagingSenderId: "451318833809",
+appId: "1:451318833809:web:970199953cc5020ee9d530"
+},
+admins: ["jucesar1000@gmail.com"],
+local: { lat: -22.51, lon: -43.19 }
 };
