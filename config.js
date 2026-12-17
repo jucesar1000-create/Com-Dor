@@ -4,12 +4,12 @@
 // Esses dados não são senha: o Firebase foi feito para que fiquem no site. Quem protege os dados são as regras do firestore.rules.
 window.COMDOR_CONFIG = {
   firebase: {
-    apiKey: "COLE_AQUI",
-    authDomain: "COLE_AQUI.firebaseapp.com",
-    projectId: "COLE_AQUI",
-    storageBucket: "COLE_AQUI.appspot.com",
-    messagingSenderId: "COLE_AQUI",
-    appId: "COLE_AQUI"
+    apiKey: "firebaseConfig",
+    authDomain: "firebaseConfig.firebaseapp.com",
+    projectId: "firebaseConfig",
+    storageBucket: "firebaseConfig.appspot.com",
+    messagingSenderId: "firebaseConfig",
+    appId: "firebaseConfig"
   },
   admins: ["SEU_EMAIL@gmail.com"],
   // Esporte Verde, Castelânea – Petrópolis (usado na previsão do tempo)
